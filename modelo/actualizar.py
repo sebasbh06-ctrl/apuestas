@@ -84,7 +84,7 @@ for _f in AJ:
 _gl=min([dt.datetime.fromisoformat(json.load(open(f'/home/user/modelo/us/inj_{l}.json'))['timestamp'].replace('Z','+00:00')) for l in('nfl','nba','nhl','mlb')]+[dt.datetime.fromtimestamp(os.path.getmtime('/home/user/modelo/datos/fpl.json'),dt.timezone.utc)]).strftime('%Y-%m-%dT%H:%MZ')
 SI={f:{s:v['b'] for s,v in x.items() if v['usa']} for f,x in json.load(open('/home/user/modelo/sim.json')).items()}
 PA_=json.load(open('/home/user/modelo/prueba_parlay.json'));_h=[m for m in EU if m['_l']=='CL' and not m['nt']];PA_['loc']['CL']=[round(sum(m['gh']>m['ga'] for m in _h)/len(_h),3),round(sum(m['gh']==m['ga'] for m in _h)/len(_h),3),len(_h),2023]
-D=dict(si=SI,gl=_gl,sm=SM,ph=parlays.leer(),pr=PR,tr=TR,ap=AP,aj={f:{s:[v['n'],int(v['usa'])] for s,v in x.items()} for f,x in AJ.items()},gen=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),ligas=L,p=P,q=Q,b=J,u=JU,j=JP,e=EQ,t=TE,pa=PA_,lg=LG_)
+D=dict(n3=json.load(open('/home/user/modelo/niveles.json')),si=SI,gl=_gl,sm=SM,ph=parlays.leer(),pr=PR,tr=TR,ap=AP,aj={f:{s:[v['n'],int(v['usa'])] for s,v in x.items()} for f,x in AJ.items()},gen=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),ligas=L,p=P,q=Q,b=J,u=JU,j=JP,e=EQ,t=TE,pa=PA_,lg=LG_)
 s=json.dumps(D,ensure_ascii=False,separators=(',',':'),default=float).replace('</','<\\/').replace('NaN','null')
 if os.path.exists('/home/user/modelo/plantilla.html'):
     open('/home/user/modelo/pagina.html','w').write(open('/home/user/modelo/plantilla.html').read().replace('/*DATOS*/null',s))

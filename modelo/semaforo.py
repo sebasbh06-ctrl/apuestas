@@ -5,6 +5,7 @@ import os;os.environ['OPENBLAS_NUM_THREADS']='1'
 import json,numpy as np,jugadores as jg,aprende,aprende_jug as aj,usa
 from multiprocessing import Pool
 R0='/home/user/modelo/';B=[.5,.6,.7,.8,1.01];MIN={'pt':9.5,'rb':3.5,'as':2.5,'ti':1.5,'re':24.5,'ca':24.5,'rc':2.5,'hi':.5,'po':2.5}
+NIV={'m':(.5,.6),'a':(.22,.35)}   # NFL: apuesta intermedia y arriesgada, la línea más baja que cae en ese rango
 def banda(p): return max(0,sum(p>=b for b in B)-1)
 def jugador(f):
     J=json.load(open(R0+'prueba_jug.json'))[f];AJ=json.load(open(R0+'ajuste_jug.json'))[f];o=jg.recorre(jg.LS[f],f,J['par']);R={}
@@ -18,6 +19,14 @@ def jugador(f):
             if yd: p=1-float(np.interp(L/mu,d,np.linspace(0,1,41)))
             else: z=jg.nb(mu,d);p=1-sum(z(k) for k in range(int(L)+1))
             return p if t is None or p<=.02 or p>=.98 else float(aj.S(t[0]+t[1]*aj.LO(p)))
+        if f=='nfl' and st!='pa':
+            for k,(lo,hi) in NIV.items():
+                V=[]
+                for mu,y,_ in b:
+                    L=.5 if una else MIN[st]
+                    while (p:=mas(mu,L))>hi and not una: L+=5 if yd else 1
+                    if lo<=p<=hi: V.append((p,y>L))
+                if V: R[st+'|'+k]=V
         for mu,y,_ in b:
             if una:
                 p=mas(mu,.5)
@@ -38,7 +47,7 @@ def tabla(Z):
 def semaforo():
     O=json.load(open(R0+'repaso.json'));A=json.load(open(R0+'ajuste.json'));S={}
     from collections import defaultdict
-    W=defaultdict(list)
+    W=defaultdict(list);N3={}
     for z in O:
         if z['l']=='CL':   # no hay cuotas pasadas: se mide el modelo solo
             i=int(np.argmax(z['p']))
@@ -50,7 +59,9 @@ def semaforo():
     for l,Z in W.items(): S[l+'|g']=tabla(Z)
     with Pool(4) as P:
         for f,R in P.map(jugador,['mlb','nhl','nba','nfl','fut'],chunksize=1):
-            for st,Z in R.items(): S[f+'|'+st]=tabla(Z)
-    json.dump(S,open(R0+'semaforo.json','w'));return S
+            for st,Z in R.items():
+                if '|' in st: N3[st]=cel(Z)
+                else: S[f+'|'+st]=tabla(Z)
+    json.dump(N3,open(R0+'niveles.json','w'));json.dump(S,open(R0+'semaforo.json','w'));return S
 if __name__=='__main__':
     for k,v in semaforo().items(): print(k,v['t'],v['b'])
