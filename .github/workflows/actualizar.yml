@@ -72,6 +72,10 @@ jobs:
           path: datos.tar.xz
           key: datos-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
-        with: {path: modelo/web}
+        with:
+          path: modelo/web
+          name: pagina-${{ github.run_attempt }}
       - id: subir
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pagina-${{ github.run_attempt }}
