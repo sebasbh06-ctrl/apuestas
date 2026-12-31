@@ -1,0 +1,77 @@
+name: Actualizar la página
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['modelo/historial.bin']
+  schedule:   # hora UTC; en el centro de México son 6 horas menos
+    - cron: '17 14 * * *'
+    - cron: '17 17 * * *'
+    - cron: '17 20 * * *'
+    - cron: '43 22 * * *'
+    - cron: '23 0 * * *'
+    - cron: '47 4 * * *'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+jobs:
+  pagina:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.subir.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13', cache: pip}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Instalar
+        run: |
+          pip install -q -r requirements.txt
+          npm install --silent
+          npx playwright install --with-deps chromium-headless-shell
+          sudo mkdir -p /home/user && sudo ln -sfn "$GITHUB_WORKSPACE/modelo" /home/user/modelo
+      - name: Revisar las claves y abrir el historial
+        env:
+          CLAVE: ${{ secrets.CLAVE }}
+          HISTORIAL: ${{ secrets.HISTORIAL }}
+        run: python3 cifrar.py claves && python3 cifrar.py abrir
+      - name: Recuperar los datos de la vez anterior
+        id: datos
+        uses: actions/cache/restore@v4
+        with:
+          path: datos.tar.xz
+          key: datos-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: datos-
+      - name: Calcular
+        run: |
+          if [ -f datos.tar.xz ]; then tar -C modelo -xf datos.tar.xz; else tar -C modelo -xf datos-base.tar.xz; fi
+          cd /home/user/modelo && python3 actualizar.py "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+      - name: Revisar que salió bien
+        run: python3 revisar.py
+      - name: Poner la contraseña y guardar el historial cifrado
+        env:
+          CLAVE: ${{ secrets.CLAVE }}
+          HISTORIAL: ${{ secrets.HISTORIAL }}
+        run: |
+          python3 cifrar.py pagina && python3 cifrar.py guardar
+          git config user.name "Actualizador" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modelo/historial.bin
+          git diff --cached --quiet || git commit -q -m "Historial al día"
+          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && break; sleep 5; done
+          git fetch -q origin main && test -z "$(git log origin/main..HEAD --oneline)"
+          tar -C modelo -cf - fd jug us h2h logo datos sim.json | xz -T0 -1 > datos.tar.xz
+      - uses: actions/cache/save@v4
+        with:
+          path: datos.tar.xz
+          key: datos-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: modelo/web}
+      - id: subir
+        uses: actions/deploy-pages@v4
