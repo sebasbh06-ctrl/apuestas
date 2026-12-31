@@ -1,7 +1,8 @@
 """Motor: Dixon-Coles con goles + tiros a puerta, peso temporal, y mezcla con el mercado."""
-import csv, datetime as dt, numpy as np
+import csv, os, datetime as dt, numpy as np
 from math import factorial
-L={'E0':'Premier League','SP1':'LaLiga','I1':'Serie A','D1':'Bundesliga','F1':'Ligue 1','MX':'Liga MX'}
+L={'E0':'Premier League','SP1':'LaLiga','I1':'Serie A','D1':'Bundesliga','F1':'Ligue 1','MX':'Liga MX'}   # ligas con su propio modelo; la Champions va aparte (champions.py)
+LX={**L,'CL':'Champions League'}
 T=['2122','2223','2324','2425','2526','2627']
 FD='/home/user/modelo/fd/'
 def f(x):
@@ -10,6 +11,7 @@ def f(x):
 def cargar(liga,temps=T):
     out=[]
     for s in temps:
+        if liga=='CL' and not os.path.exists(f'{FD}{s}_CL.csv'): continue
         for r in csv.DictReader(open(f'{FD}{s}_{liga}.csv',encoding='utf-8-sig',errors='replace')):
             if not r.get('HomeTeam') or r['FTHG']=='' : continue
             d=r['Date'].split('/'); y=int(d[2]); y+=2000 if y<100 else 0

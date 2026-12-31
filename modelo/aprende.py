@@ -1,6 +1,6 @@
 """Aprende de los errores: repasa cada partido ya jugado con lo que se sabía antes, y prueba si corregir mejora de verdad en partidos no vistos."""
 import os;os.environ['OPENBLAS_NUM_THREADS']='1'
-import json,numpy as np,usa,prueba
+import json,numpy as np,usa,prueba,champions
 from motor import *
 from multiprocessing import Pool
 R0='/home/user/modelo/';AM=lambda v:1+(v/100 if v>0 else 100/-v)
@@ -11,12 +11,13 @@ def repasa():
     C.update({i:g['c'] for i,g in G.items() if g.get('c')})
     with Pool(4) as P:
         A=P.map_async(prueba.corre,[(l,*H,('2425','2526','2627')) for l in L],chunksize=1)
-        B=P.map(usa.corre,[(l,*U[l]['hp'],{2023,2024,2025,2026} if l=='nfl' else {2026,2027} if l=='mlb' else {2027}) for l in usa.US],chunksize=1);A=A.get()
+        K=P.apply_async(champions.corre,[(champions.PAR,('2425','2526','2627'))]);B=P.map(usa.corre,[(l,*U[l]['hp'],{2023,2024,2025,2026} if l=='nfl' else {2026,2027} if l=='mlb' else {2027}) for l in usa.US],chunksize=1);A=A.get();K=K.get()
     casas=['B365','BFD','BV','BW','PP','SKB'];lam_={}
     for l,o in zip(L,A):
         for m,p,_ in o:
             od=[[f(m.get(c+z)) for z in 'HDA'] for c in casas];od=[x for x in od if not np.isnan(x).any()] or [x for x in [[f(m.get('Avg'+z)) for z in 'HDA']] if not np.isnan(x).any()]
             O.append(dict(l=l,f='fut',d=m['_d'],s=m['_s'],h=m['HomeTeam'],a=m['AwayTeam'],g=[m['gh'],m['ga']],p=[float(x) for x in p],q=[float(x) for x in limpiar(np.mean(od,0))] if od else None,lam=m.get('_lam')))
+    for m,p,x in K: O.append(dict(l='CL',f='fut',d=m['_d'],s=m['_s'],id=m['id'],h=m['HomeTeam'],a=m['AwayTeam'],g=[m['gh'],m['ga']],p=[float(v) for v in p],q=None,lam=[round(v,2) for v in x]))
     for l,(o,_) in zip(usa.US,B):
         for r,x,y in o:
             p=nhl(x,y) if l=='nhl' else usa.Phi((x-y)/U[l]['sd']);z=dict(l=l,f=l,d=r['d'],s=r['s'],id=r['id'],h=r['h'],a=r['a'],g=[r['gh'],r['ga']],p=[float(p),float(1-p)],q=None,lam=[round(float(x),2),round(float(y),2)])
@@ -47,7 +48,7 @@ def prueba_f(O,merc):
 def aprende(O):
     A={}
     for fa in('fut',*usa.US):
-        o=[z for z in O if z['f']==fa and not(fa!='fut' and z['g'][0]==z['g'][1])];A[fa]=dict(con=prueba_f(o,True),sin=prueba_f(o,False))
+        o=[z for z in O if z['f']==fa and z['l']!='CL' and not(fa!='fut' and z['g'][0]==z['g'][1])];A[fa]=dict(con=prueba_f(o,True),sin=prueba_f(o,False))
     json.dump(A,open(R0+'ajuste.json','w'));return A
 if __name__=='__main__':
     O=repasa();json.dump(O,open(R0+'repaso.json','w'));A=aprende(O)

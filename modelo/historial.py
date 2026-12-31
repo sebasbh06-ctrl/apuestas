@@ -47,7 +47,8 @@ def historial(P,RE,N,A):
         if r['st']=='post': W[r['l'],r['h'],r['a']].append((r['t'],r['id']))
     for l in {r['l'] for r in RE}:
         fa=FM(l);E=jg.Est(fa,*J[fa]['par'])
-        for g in jg.partidos(l):
+        for g in jg.historia(l):
+            if g['l']!=l: E.ver(g);continue
             i=jg.junto(g['t'],W.get((l,g['h'],g['a']),[]))
             if i in pr:
                 X={r['i']:r for r in g['J']};yn={r['n']:r for r in g['J']};real=lambda r,st:int(round(r['s'][st])) if r else None
@@ -86,7 +87,7 @@ def historial(P,RE,N,A):
     pr.update({p['id']:G[p['id']] for p in P if p['id'] in G and p['id'] not in pr})
     # temporada completa
     TR={}
-    for l in(*L,*usa.US):
+    for l in(*LX,*usa.US):
         o=[z for z in O if z['l']==l and z['s']==(max(z['s'] for z in O if z['l']==l) if FM(l)==l else '2627')]
         if not o: continue
         v=[(final(z['f'],z['p'],z['q'],A),z) for z in o];ok=[int(np.argmax(q))==aprende.clase(z) for q,z in v];M=defaultdict(lambda:[0,0,0.])

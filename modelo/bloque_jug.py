@@ -5,11 +5,11 @@ def jug(P):
     J=json.load(open('/home/user/modelo/prueba_jug.json'));E={};INJ={}
     for l in('nfl','nba','nhl','mlb'):
         INJ[l]={i['athlete']['displayName']:i for t in json.load(open(f'/home/user/modelo/us/inj_{l}.json')).get('injuries',[]) for i in t['injuries']}
-    import premier,lesiones,datetime as dt;INJ['E0']={r[0]:r for v in premier.leer(dt.date.today())[0].values() for r in v}
+    import premier,lesiones,datetime as dt;INJ['E0']={r[0]:r for v in premier.leer(dt.date.today())[0].values() for r in v};INJ['CL']=INJ['E0']
     out=[];falta=set()
     for l in {p['l'] for p in P}:
         E[l]=Est(FAM(l),*J[FAM(l)]['par'])
-        for g in partidos(l): E[l].ver(g)
+        for g in historia(l): E[l].ver(g)
     if any(FAM(p['l'])=='fut' for p in P): pass
     for p in P:
         l=p['l'];e=E[l];f=FAM(l);R=[]

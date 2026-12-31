@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 R='/home/user/modelo/';CO=14
 def equipos(P):
     q={p['h'] for p in P}|{p['a'] for p in P};T={}
-    for f in glob.glob(R+'datos/espn_*_2*.json')+glob.glob(R+'us/dia/*')+glob.glob(R+'us/mlb_ini.json'):
+    for f in glob.glob(R+'datos/espn_*_2*.json')+glob.glob(R+'datos/uefa_uefa.champions_*.json')+glob.glob(R+'us/dia/*')+glob.glob(R+'us/mlb_ini.json'):
         for e in json.load(open(f)).get('events',[]):
             for c in e['competitions'][0]['competitors']:
                 t=c['team']

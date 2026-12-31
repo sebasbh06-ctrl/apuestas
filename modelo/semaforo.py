@@ -40,6 +40,10 @@ def semaforo():
     from collections import defaultdict
     W=defaultdict(list)
     for z in O:
+        if z['l']=='CL':   # no hay cuotas pasadas: se mide el modelo solo
+            i=int(np.argmax(z['p']))
+            if z['p'][i]>=.5: W['CL'].append((z['p'][i],aprende.clase(z)==i))
+            continue
         if not z['q'] or (z['f']!='fut' and z['g'][0]==z['g'][1]): continue
         k=A[z['f']]['con'];q=aprende.aplica(k['t'],z['p'],z['q']) if k['usa'] else z['q'];i=int(np.argmax(q))
         if q[i]>=.5: W[z['l']].append((q[i],aprende.clase(z)==i))

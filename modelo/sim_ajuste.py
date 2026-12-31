@@ -8,7 +8,7 @@ from scipy.optimize import minimize
 R0='/home/user/modelo/'
 def juegos(f):
     """{clave del partido de jugadores: (marcador, esperado local, esperado visita, prob. de ganar local)}"""
-    O=[z for z in json.load(open(R0+'repaso.json')) if z['f']==f and z['lam']];S={}
+    O=[z for z in json.load(open(R0+'repaso.json')) if z['f']==f and z['l']!='CL' and z['lam']];S={}
     N=ast.literal_eval(re.search(r"^N=(\{.*\})$",open(R0+'actualizar.py').read(),re.M)[1])
     AB={}
     if f=='nfl':   # siglas de la NFL -> nombre completo

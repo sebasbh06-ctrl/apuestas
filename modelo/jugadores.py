@@ -49,6 +49,10 @@ def partidos(l):
         if fam=='mlb': J=[r for r in J if r.get('bat') or r.get('qb')]
         if J: out.append(dict(t=g['t'],h=g['eq']['home'],a=g['eq']['away'],J=J,l=l))
     return sorted(out,key=lambda g:g['t'])
+def historia(l):
+    """partidos con los que se conoce a cada jugador: en Champions cuentan también los de su liga"""
+    if l!='CL': return partidos(l)
+    return sorted((g for x in('CL','E0','SP1','I1','D1','F1') if os.path.exists(C+x+'.json') for g in partidos(x)),key=lambda g:g['t'])
 class Est:
     def __init__(s,fam,hl,k,op): s.f=fam;s.hl=hl;s.k=k;s.op=op;s.H=defaultdict(list);s.R=defaultdict(lambda:defaultdict(list));s.S=defaultdict(float);s.N=0;s.TG=defaultdict(list);s.pj=defaultdict(float)
     def ver(s,g):

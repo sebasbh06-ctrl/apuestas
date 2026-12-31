@@ -3,7 +3,7 @@ import lesiones,json,glob,os,subprocess,datetime as dt,numpy as np,usa,jugadores
 from motor import cargar,f
 from collections import defaultdict
 B='https://site.api.espn.com/apis/site/v2/sports/';H='/home/user/modelo/h2h/';R0='/home/user/modelo/'
-E={'E0':'eng.1','SP1':'esp.1','I1':'ita.1','D1':'ger.1','F1':'fra.1','MX':'mex.1'}
+E={'E0':'eng.1','SP1':'esp.1','I1':'ita.1','D1':'ger.1','F1':'fra.1','MX':'mex.1','CL':'uefa.champions'}
 AB={'WSH':'WAS','LAR':'LA'};OK=['Out','Injured Reserve','Doubtful','Questionable','Day-To-Day','Suspension']
 NM={'mlb':[['pt','carreras'],['hi','hits'],['hr','jonrones']],'nfl':[['pt','puntos'],['ca','yardas por tierra'],['re','yardas por aire']],'nba':[['pt','puntos'],['rb','rebotes'],['as','asistencias'],['tr','triples']],'nhl':[['go','goles'],['ti','tiros a puerta']],'fut':[['go','goles'],['xg','goles esperados'],['ti','tiros a puerta'],['co','córners']]}
 def bajar(P):
@@ -72,7 +72,7 @@ def poner(P,N,bj):
                 c={t['homeAway']:t for t in e['competitors']};d=dt.date.fromisoformat(e['date'][:10]);lo=c['home']['team']['displayName']==p['h']
                 if {c[k]['team']['displayName'] for k in c}!={p['h'],p['a']} or any(abs((dt.date.fromisoformat(w[0])-d).days)<3 for w in v): continue
                 s=[int(c[k]['score']) for k in(('home','away') if lo else ('away','home'))];v.append([d.isoformat(),int(lo),*s,int(bool(e.get('neutralSite')))])
-            if p['l']!='E0' or not PL: p['fa']=[FA.get((p['l'],p[k]),[]) for k in'ha']
+            if p['l']!='E0' or not PL: p['fa']=[next((v for (a,t),v in FA.items() if t==p[k] and a!='CL'),FA.get(('CL',p[k]),[])) if p['l']=='CL' else FA.get((p['l'],p[k]),[]) for k in'ha']
         if p['l'] not in E or p['l']=='E0' and PL: p['inj']=[[x if p['l']=='E0' else [*x[:2],lesiones.estado(x[5],p['t']),*x[3:5]] for x in LE.get((p['l'],p[k]),[])] for k in'ha']
         p['hh']=sorted(v,reverse=True)[:6]
     return dict(nm=NM,e=T,im=IM,h2h=json.load(open(R0+'prueba_h2h.json')))
