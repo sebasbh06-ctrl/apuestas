@@ -1,12 +1,12 @@
 """Contraseña de la página y del historial.
   python3 cifrar.py claves   revisa que existan las dos claves
-  python3 cifrar.py abrir    historial.bin -> parlays.json y registro.json
+  python3 cifrar.py abrir    historial.bin -> parlays.json, registro.json y jugadas.json
   python3 cifrar.py guardar  al revés, solo si cambió algo
   python3 cifrar.py pagina   deja web/ cifrada con la contraseña
 CLAVE es la contraseña que escriben las personas; HISTORIAL es la llave fija del historial (así se puede cambiar CLAVE sin perderlo)."""
 import base64,gzip,hashlib,hmac,json,os,sys,unicodedata
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-R='/home/user/modelo/';W=R+'web/';A=os.path.dirname(os.path.abspath(__file__))+'/';B=R+'historial.bin';F=('parlays.json','registro.json')
+R='/home/user/modelo/';W=R+'web/';A=os.path.dirname(os.path.abspath(__file__))+'/';B=R+'historial.bin';F=('parlays.json','registro.json','jugadas.json')
 C=unicodedata.normalize('NFC',os.environ.get('CLAVE','')).strip();H=os.environ.get('HISTORIAL','').strip()
 def mal(t): print('::error::'+t);sys.exit(1)
 if len(C)<12: mal('Falta el secreto CLAVE, o tiene menos de 12 letras. La página no se publicó.')

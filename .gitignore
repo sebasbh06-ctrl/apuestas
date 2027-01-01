@@ -19,6 +19,7 @@ modelo/repaso.json
 modelo/ajuste*.json
 modelo/semaforo.json
 modelo/parlays.json
+modelo/jugadas.json
 modelo/registro.json
 datos.tar.xz
 modelo/niveles.json

@@ -84,7 +84,7 @@ for _f in AJ:
 _gl=min([dt.datetime.fromisoformat(json.load(open(f'/home/user/modelo/us/inj_{l}.json'))['timestamp'].replace('Z','+00:00')) for l in('nfl','nba','nhl','mlb')]+[dt.datetime.fromtimestamp(os.path.getmtime('/home/user/modelo/datos/fpl.json'),dt.timezone.utc)]).strftime('%Y-%m-%dT%H:%MZ')
 SI={f:{s:v['b'] for s,v in x.items() if v['usa']} for f,x in json.load(open('/home/user/modelo/sim.json')).items()}
 PA_=json.load(open('/home/user/modelo/prueba_parlay.json'));_h=[m for m in EU if m['_l']=='CL' and not m['nt']];PA_['loc']['CL']=[round(sum(m['gh']>m['ga'] for m in _h)/len(_h),3),round(sum(m['gh']==m['ga'] for m in _h)/len(_h),3),len(_h),2023]
-D=dict(n3=json.load(open('/home/user/modelo/niveles.json')),si=SI,gl=_gl,sm=SM,ph=parlays.leer(),pr=PR,tr=TR,ap=AP,aj={f:{s:[v['n'],int(v['usa'])] for s,v in x.items()} for f,x in AJ.items()},gen=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),ligas=L,p=P,q=Q,b=J,u=JU,j=JP,e=EQ,t=TE,pa=PA_,lg=LG_)
+_jg,_jt=parlays.paraPagina();D=dict(jg=_jg,jt=_jt,n3=json.load(open('/home/user/modelo/niveles.json')),si=SI,gl=_gl,sm=SM,ph=parlays.leer(),pr=PR,tr=TR,ap=AP,aj={f:{s:[v['n'],int(v['usa'])] for s,v in x.items()} for f,x in AJ.items()},gen=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),ligas=L,p=P,q=Q,b=J,u=JU,j=JP,e=EQ,t=TE,pa=PA_,lg=LG_)
 s=json.dumps(D,ensure_ascii=False,separators=(',',':'),default=float).replace('</','<\\/').replace('NaN','null')
 if os.path.exists('/home/user/modelo/plantilla.html'):
     open('/home/user/modelo/pagina.html','w').write(open('/home/user/modelo/plantilla.html').read().replace('/*DATOS*/null',s))
@@ -99,7 +99,8 @@ h=h.replace('<script id="datos">','<script>window.JUG='+i('jugadores.json')+';wi
 # se guardan los parlays de hoy y se vuelve a escribir la página con el historial al día
 open(R_+'analizador-en-vivo.html','w').write(h);j_=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'),default=float).replace('</','<\\/').replace('NaN','null')
 _a='"ph":'+j_(D['ph'])+',"pr":';_b='"ph":'+j_(parlays.guardar(R_+'analizador-en-vivo.html'))+',"pr":'
-_p=open(R_+'pagina.html').read();assert _p.count(_a)==1 and h.count(_a)==1;open(R_+'pagina.html','w').write(_p.replace(_a,_b));h=h.replace(_a,_b)
+_p=open(R_+'pagina.html').read();assert _p.count(_a)==1 and h.count(_a)==1;_p=_p.replace(_a,_b);h=h.replace(_a,_b)
+_c='"jg":'+j_(D['jg'])+',"jt":'+j_(D['jt'])+',"n3":';_g,_t=parlays.paraPagina();_d='"jg":'+j_(_g)+',"jt":'+j_(_t)+',"n3":';assert _p.count(_c)==1 and h.count(_c)==1;open(R_+'pagina.html','w').write(_p.replace(_c,_d));h=h.replace(_c,_d)
 open(R_+'analizador-en-vivo.html','w').write(h);print('archivo en vivo',len(h)//1000,'KB')
 # versión instalable como app en el teléfono (carpeta app/)
 a=open(R_+'analizador-en-vivo.html').read()
