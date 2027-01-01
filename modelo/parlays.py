@@ -30,7 +30,7 @@ def hechos(RE,G):
     W={};k=0
     for r in RE:
         if r['st']=='post' and r['id'] in G: W.setdefault((r['l'],r['h'],r['a']),[]).append((r['t'],r))
-    for l in {c[0] for c in W}:
+    for l in {c[0] for c in W}-set(usa.NC):
         fa=l if l in usa.US else 'fut'
         for g in jg.partidos(l):
             r=jg.junto(g['t'],W.get((l,g['h'],g['a']),[]))

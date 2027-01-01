@@ -6,7 +6,7 @@ def r(a,b):
     global h
     assert h.count(a)==1,(h.count(a),a[:80]);h=h.replace(a,b)
 i=h.index('<meta name="claude:search"');j=h.index('>',i)+1
-T='Pronósticos de fútbol, NFL, NBA, MLB y NHL con marcadores en vivo, comparación de momios y parlays.'
+T='Pronósticos de fútbol, NFL, NBA, MLB, NHL y NCAA con marcadores en vivo, comparación de momios y parlays.'
 h=h[:i]+f'''<meta name="robots" content="noindex,nofollow"><meta name="description" content="{T}"><meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:title" content="Analizador de apuestas"><meta property="og:description" content="{T}"><meta property="og:image" content="{URL}portada.png"><meta name="twitter:card" content="summary_large_image">'''+h[j:]
 r('content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,viewport-fit=cover"')
 a=open(R+'app/index.html').read();k=a.index('<link rel="manifest"');cab=a[k:a.index('</head>',k)]

@@ -3,7 +3,7 @@ import sys,json,subprocess,datetime as dt,glob,os
 os.environ['OPENBLAS_NUM_THREADS']='1'
 sys.path.insert(0,'/home/user/modelo')
 from motor import *
-import champions,parlays,mlb_bajar,mx,aprende,aprende_jug,cuotas_usa,historial,equipos,local,resultados,logos,bloque_usa,bloque_jug,jugadores_bajar
+import ncaa,champions,parlays,mlb_bajar,mx,aprende,aprende_jug,cuotas_usa,historial,equipos,local,resultados,logos,bloque_usa,bloque_jug,jugadores_bajar
 E=dict(zip(['E0','SP1','I1','D1','F1','MX'],['eng.1','esp.1','ita.1','ger.1','fra.1','mex.1']))
 hoy=dt.datetime.now(dt.timezone.utc).date();DD='/home/user/modelo/datos/'
 if '--sin-bajar' not in sys.argv:
@@ -13,7 +13,7 @@ if '--sin-bajar' not in sys.argv:
         for i in range(13):
             d=(hoy+dt.timedelta(i)).strftime('%Y%m%d');j.append((f'https://site.api.espn.com/apis/site/v2/sports/soccer/{e}/scoreboard?dates={d}',f'{DD}espn_{e}_{d}.json'))
     subprocess.run(['xargs','-P','6','-L1','sh','-c','curl -sf --compressed -m 25 "$0" -o "$1"'],input='\n'.join(f'"{a}" "{b}"' for a,b in j),text=True)
-if '--sin-bajar' not in sys.argv: bloque_usa.bajar(hoy);jugadores_bajar.bajar(hoy);champions.bajar(hoy);mlb_bajar.bajar(hoy);mx.bajar();mx.convertir()
+if '--sin-bajar' not in sys.argv: bloque_usa.bajar(hoy);ncaa.bajar(hoy);jugadores_bajar.bajar(hoy);champions.bajar(hoy);mlb_bajar.bajar(hoy);mx.bajar();mx.convertir()
 N={'América':'Club America','Atlético de San Luis':'Atl. San Luis','FC Juárez':'Juarez','Guadalajara':'Guadalajara Chivas','León':'Club Leon','Pumas UNAM':'UNAM Pumas','Querétaro':'Queretaro','Santos':'Santos Laguna','Tijuana':'Club Tijuana','AFC Bournemouth':'Bournemouth','Brighton & Hove Albion':'Brighton','Coventry City':'Coventry','Hull City':'Hull','Ipswich Town':'Ipswich','Leeds United':'Leeds','Manchester City':'Man City','Manchester United':'Man United','Newcastle United':'Newcastle','Nottingham Forest':"Nott'm Forest",'Tottenham Hotspur':'Tottenham','Alavés':'Alaves','Athletic Club':'Ath Bilbao','Atlético Madrid':'Ath Madrid','Celta Vigo':'Celta','Espanyol':'Espanol','Deportivo':'La Coruna','Málaga':'Malaga','Racing Santander':'Santander','Rayo Vallecano':'Vallecano','Real Betis':'Betis','Real Sociedad':'Sociedad','AC Milan':'Milan','AS Roma':'Roma','Internazionale':'Inter','1. FC Union Berlin':'Union Berlin','Bayer Leverkusen':'Leverkusen','Borussia Dortmund':'Dortmund','Borussia Mönchengladbach':"M'gladbach",'Eintracht Frankfurt':'Ein Frankfurt','FC Augsburg':'Augsburg','FC Cologne':'FC Koln','Hamburg SV':'Hamburg','SC Freiburg':'Freiburg','SC Paderborn 07':'Paderborn','SV Elversberg':'Elversberg','TSG Hoffenheim':'Hoffenheim','VfB Stuttgart':'Stuttgart','AJ Auxerre':'Auxerre','AS Monaco':'Monaco','Le Havre AC':'Le Havre','Paris Saint-Germain':'Paris SG','Stade Rennais':'Rennes'}
 def dec(s):
     try: v=float(s)
@@ -67,7 +67,7 @@ for fn in sorted(glob.glob(DD+'uefa_uefa.champions_*.json'))[-3:]:
         lh,la=CM.lam(NC.get(h,h),NC.get(a,a),bool(c.get('neutralSite')));cs,mov=dk(c);x=dict(id=ev['id'],l='CL',t=ev['date'],h=h,a=a,H='CL:'+h,A='CL:'+a,m=[round(lh,3),round(la,3)],c=cs,mov=mov)
         if ev['date']>_lj: x['lej']=1
         P.append(x)
-PU,JU=bloque_usa.usa(hoy);P+=PU;L={**LX,'nfl':'NFL','nba':'NBA','nhl':'NHL','mlb':'MLB'}
+PU,JU=bloque_usa.usa(hoy);P+=PU;L={**LX,'nfl':'NFL','nba':'NBA','nhl':'NHL','mlb':'MLB','ncf':'NCAA americano','ncb':'NCAA básquet'}
 local.poner(P);TE=equipos.poner(P,N,'--sin-bajar' not in sys.argv or not os.path.isdir('/home/user/modelo/h2h'));P.sort(key=lambda p:p['t'])
 J=json.load(open('/home/user/modelo/prueba.json'));RE=resultados.resultados();
 if '--sin-bajar' not in sys.argv: cuotas_usa.bajar()
@@ -76,7 +76,7 @@ import time
 if not os.path.exists('/home/user/modelo/sim.json') or time.time()-os.path.getmtime('/home/user/modelo/sim.json')>7*86400: subprocess.run([sys.executable,'/home/user/modelo/sim_ajuste.py'],check=True)   # una vez por semana
 EQ,LG_=logos.equipos(P+[r for r in RE])
 _sm=subprocess.Popen([sys.executable,'/home/user/modelo/semaforo.py'],stdout=subprocess.DEVNULL)   # en paralelo
-JP=bloque_jug.jug(P);PR,TR,AJ=historial.historial(P,RE,N,AP);assert _sm.wait(120)==0;SM=json.load(open('/home/user/modelo/semaforo.json'));parlays.hechos(RE,json.load(open('/home/user/modelo/registro.json')))
+JP=bloque_jug.jug([p for p in P if p['l'] not in bloque_usa.NC]);PR,TR,AJ=historial.historial(P,RE,N,AP);assert _sm.wait(120)==0;SM=json.load(open('/home/user/modelo/semaforo.json'));parlays.hechos(RE,json.load(open('/home/user/modelo/registro.json')))
 for _f in AJ:
     for _s,_v in AJ[_f].items():
         if _v['usa']: JP[_f][_s]['t']=_v['t']
@@ -84,6 +84,8 @@ for _f in AJ:
 _gl=min([dt.datetime.fromisoformat(json.load(open(f'/home/user/modelo/us/inj_{l}.json'))['timestamp'].replace('Z','+00:00')) for l in('nfl','nba','nhl','mlb')]+[dt.datetime.fromtimestamp(os.path.getmtime('/home/user/modelo/datos/fpl.json'),dt.timezone.utc)]).strftime('%Y-%m-%dT%H:%MZ')
 SI={f:{s:v['b'] for s,v in x.items() if v['usa']} for f,x in json.load(open('/home/user/modelo/sim.json')).items()}
 PA_=json.load(open('/home/user/modelo/prueba_parlay.json'));_h=[m for m in EU if m['_l']=='CL' and not m['nt']];PA_['loc']['CL']=[round(sum(m['gh']>m['ga'] for m in _h)/len(_h),3),round(sum(m['gh']==m['ga'] for m in _h)/len(_h),3),len(_h),2023]
+JP['ncf']=JP['ncb']={}   # sin jugadores
+for _l in bloque_usa.NC: _r=[r for r in bloque_usa.leer(_l) if not r['n']];PA_['loc'][_l]=[round(sum(r['gh']>r['ga'] for r in _r)/len(_r),3),0,len(_r),2023]
 _jg,_jt=parlays.paraPagina();D=dict(jg=_jg,jt=_jt,n3=json.load(open('/home/user/modelo/niveles.json')),si=SI,gl=_gl,sm=SM,ph=parlays.leer(),pr=PR,tr=TR,ap=AP,aj={f:{s:[v['n'],int(v['usa'])] for s,v in x.items()} for f,x in AJ.items()},gen=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),ligas=L,p=P,q=Q,b=J,u=JU,j=JP,e=EQ,t=TE,pa=PA_,lg=LG_)
 s=json.dumps(D,ensure_ascii=False,separators=(',',':'),default=float).replace('</','<\\/').replace('NaN','null')
 if os.path.exists('/home/user/modelo/plantilla.html'):

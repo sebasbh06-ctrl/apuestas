@@ -11,14 +11,14 @@ def repasa():
     C.update({i:g['c'] for i,g in G.items() if g.get('c')})
     with Pool(4) as P:
         A=P.map_async(prueba.corre,[(l,*H,('2425','2526','2627')) for l in L],chunksize=1)
-        K=P.apply_async(champions.corre,[(champions.PAR,('2425','2526','2627'))]);B=P.map(usa.corre,[(l,*U[l]['hp'],{2023,2024,2025,2026} if l=='nfl' else {2026,2027} if l=='mlb' else {2027}) for l in usa.US],chunksize=1);A=A.get();K=K.get()
+        K=P.apply_async(champions.corre,[(champions.PAR,('2425','2526','2627'))]);B=P.map(usa.corre,[(l,*U[l]['hp'],{2023,2024,2025,2026} if l=='nfl' else {2026,2027} if l=='mlb' else {2025,2026} if l=='ncf' else {2027}) for l in usa.TU],chunksize=1);A=A.get();K=K.get()
     casas=['B365','BFD','BV','BW','PP','SKB'];lam_={}
     for l,o in zip(L,A):
         for m,p,_ in o:
             od=[[f(m.get(c+z)) for z in 'HDA'] for c in casas];od=[x for x in od if not np.isnan(x).any()] or [x for x in [[f(m.get('Avg'+z)) for z in 'HDA']] if not np.isnan(x).any()]
             O.append(dict(l=l,f='fut',d=m['_d'],s=m['_s'],h=m['HomeTeam'],a=m['AwayTeam'],g=[m['gh'],m['ga']],p=[float(x) for x in p],q=[float(x) for x in limpiar(np.mean(od,0))] if od else None,lam=m.get('_lam')))
     for m,p,x in K: O.append(dict(l='CL',f='fut',d=m['_d'],s=m['_s'],id=m['id'],h=m['HomeTeam'],a=m['AwayTeam'],g=[m['gh'],m['ga']],p=[float(v) for v in p],q=None,lam=[round(v,2) for v in x]))
-    for l,(o,_) in zip(usa.US,B):
+    for l,(o,_) in zip(usa.TU,B):
         for r,x,y in o:
             p=nhl(x,y) if l=='nhl' else usa.Phi((x-y)/U[l]['sd']);z=dict(l=l,f=l,d=r['d'],s=r['s'],id=r['id'],h=r['h'],a=r['a'],g=[r['gh'],r['ga']],p=[float(p),float(1-p)],q=None,lam=[round(float(x),2),round(float(y),2)])
             if l=='nfl':
@@ -40,6 +40,7 @@ def ajusta(P,Q,Y,t0,k=30.):
     return t
 def prueba_f(O,merc):
     O=[z for z in O if z['q'] or not merc];P=np.array([z['p'] for z in O]);Q=np.array([z['q'] for z in O]) if merc else None;Y=np.array([clase(z) for z in O]);D=np.array([z['d'] for z in O]);t0=np.array([0,1,0] if merc else [1,0,0],float)
+    if len(O)<250: return dict(n=len(O),antes=0,desp=0,lo=0,hi=0,ac0=0,ac1=0,t=[float(x) for x in t0],usa=False)   # muy pocos para corregir nada
     ini=max(150,int(len(O)*.25));B=Q if merc else P;N=B.copy();i=ini;ns=np.arange(len(O))
     while i<len(O):
         j=int(np.searchsorted(D,D[i]+7));j=max(j,i+1);k=int(np.searchsorted(D,D[i]));t=ajusta(P[:k],Q[:k] if merc else None,Y[:k],t0);N[i:j]=aplica(t,P[i:j],Q[i:j] if merc else None);i=j
@@ -47,7 +48,7 @@ def prueba_f(O,merc):
     return dict(n=len(d),antes=round(float(a.mean()),4),desp=round(float(b.mean()),4),lo=round(float(np.quantile(bs,.05)),4),hi=round(float(np.quantile(bs,.95)),4),ac0=round(float((B.argmax(1)==Y)[s].mean()),4),ac1=round(float((N.argmax(1)==Y)[s].mean()),4),t=[round(float(x),3) for x in t],usa=bool(np.quantile(bs,.05)>0))
 def aprende(O):
     A={}
-    for fa in('fut',*usa.US):
+    for fa in('fut',*usa.TU):
         o=[z for z in O if z['f']==fa and z['l']!='CL' and not(fa!='fut' and z['g'][0]==z['g'][1])];A[fa]=dict(con=prueba_f(o,True),sin=prueba_f(o,False))
     json.dump(A,open(R0+'ajuste.json','w'));return A
 if __name__=='__main__':
