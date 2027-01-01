@@ -37,9 +37,8 @@ jobs:
           npm install --silent
           npx playwright install --with-deps chromium-headless-shell
           sudo mkdir -p /home/user && sudo ln -sfn "$GITHUB_WORKSPACE/modelo" /home/user/modelo
-      - name: Revisar las claves y abrir el historial
+      - name: Abrir el historial
         env:
-          CLAVE: ${{ secrets.CLAVE }}
           HISTORIAL: ${{ secrets.HISTORIAL }}
         run: python3 cifrar.py claves && python3 cifrar.py abrir
       - name: Recuperar los datos de la vez anterior
@@ -55,12 +54,11 @@ jobs:
           cd /home/user/modelo && python3 actualizar.py "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
       - name: Revisar que salió bien
         run: python3 revisar.py
-      - name: Poner la contraseña y guardar el historial cifrado
+      - name: Guardar el historial cifrado
         env:
-          CLAVE: ${{ secrets.CLAVE }}
           HISTORIAL: ${{ secrets.HISTORIAL }}
         run: |
-          python3 cifrar.py pagina && python3 cifrar.py guardar
+          python3 cifrar.py guardar
           git config user.name "Actualizador" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add modelo/historial.bin
           git diff --cached --quiet || git commit -q -m "Historial al día"
