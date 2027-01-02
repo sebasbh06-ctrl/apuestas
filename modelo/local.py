@@ -1,12 +1,12 @@
 """Récord en casa y de visita esta temporada, y si el partido es en campo neutral."""
-import glob,json,usa,ncaa
+import glob,json,usa
 from motor import cargar
 from collections import defaultdict
 def poner(P):
-    n={e['id'] for f in glob.glob('/home/user/modelo/us/dia/*')+glob.glob('/home/user/modelo/datos/espn_*_2*.json')+glob.glob('/home/user/modelo/datos/uefa_uefa.champions_*.json') for e in json.load(open(f)).get('events',[]) if e['competitions'][0].get('neutralSite')}|{i for l in usa.NC for i,e in ncaa.leer(l)['e'].items() if e['competitions'][0].get('neutralSite')}
+    n={e['id'] for f in glob.glob('/home/user/modelo/us/dia/*')+glob.glob('/home/user/modelo/datos/espn_*_2*.json')+glob.glob('/home/user/modelo/datos/uefa_uefa.champions_*.json') for e in json.load(open(f)).get('events',[]) if e['competitions'][0].get('neutralSite')}
     R=defaultdict(lambda:[0,0,0]);AB={'WSH':'WAS','LAR':'LA'};ab={}
     for l in {p['l'] for p in P}:
-        g=usa.leer(l) if l in usa.TU else cargar(l,['2627'])
+        g=usa.leer(l) if l in usa.US else cargar(l,['2627'])
         S=max((r['s'] for r in g),default=0) if 's' in g[0] else None
         for r in g:
             if S and (r['s']!=S or r['n']): continue

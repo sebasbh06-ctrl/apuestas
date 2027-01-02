@@ -3,8 +3,8 @@
 import json,os,glob,datetime as dt,numpy as np,usa,aprende,jugadores as jg
 from motor import *
 from collections import defaultdict
-R0='/home/user/modelo/';REG=R0+'registro.json';FM=lambda l:l if l in usa.TU else 'fut'
-JS={'mlb':[('po',1),('hi',1),('ci',1)],'nba':[('pt',1),('rb',1),('as',1)],'nfl':[('pa',1),('ca',1),('re',1)],'nhl':[('ti',2)],'fut':[('ti',2)],'ncf':[],'ncb':[]}
+R0='/home/user/modelo/';REG=R0+'registro.json';FM=lambda l:l if l in usa.US else 'fut'
+JS={'mlb':[('po',1),('hi',1),('ci',1)],'nba':[('pt',1),('rb',1),('as',1)],'nfl':[('pa',1),('ca',1),('re',1)],'nhl':[('ti',2)],'fut':[('ti',2)]}
 def final(fa,p,q,A):
     k=A[fa]['con' if q else 'sin'];b=q or p
     return [round(float(x),4) for x in (aprende.aplica(k['t'],p,q) if k['usa'] else b)]
@@ -25,9 +25,9 @@ def historial(P,RE,N,A):
         for e in json.load(open(x)).get('events',[]):
             for c in e['competitions'][0]['competitors']: t=c['team'];ab[{'WSH':'WAS','LAR':'LA'}.get(t['abbreviation'],t['abbreviation'])]=t['displayName']
     nm=lambda z,t:ab.get(t,t) if z['l']=='nfl' else inv.get(t,t)
-    I={z['id']:z for z in O if z['l'] in('nba','nhl','mlb','ncf','ncb')};K=defaultdict(list)
+    I={z['id']:z for z in O if z['l'] in('nba','nhl','mlb')};K=defaultdict(list)
     for z in O:
-        if z['l'] not in('nba','nhl','mlb','ncf','ncb') : K[z['l'],nm(z,z['h']),nm(z,z['a'])].append(z)
+        if z['l'] not in('nba','nhl','mlb') : K[z['l'],nm(z,z['h']),nm(z,z['a'])].append(z)
     def ent(z):
         q=final(z['f'],z['p'],z['q'],A);e=[(z['li'][1]+z['li'][0])/2,(z['li'][1]-z['li'][0])/2] if z.get('li') and z['l'] not in('nhl','mlb') else coher(z['f'],q,z['li'][1] if z.get('li') else sum(z['lam'])) if z['f'] in('nhl','mlb','fut') else z['lam'];return dict(q=q,e=[round(float(x),2) for x in e],c=int(bool(z['q'])),r=1)
     G=json.load(open(REG)) if os.path.exists(REG) else {};pr={};falta=[]
@@ -45,7 +45,7 @@ def historial(P,RE,N,A):
     J=json.load(open(R0+'prueba_jug.json'));W=defaultdict(list)
     for r in RE:
         if r['st']=='post': W[r['l'],r['h'],r['a']].append((r['t'],r['id']))
-    for l in {r['l'] for r in RE}-set(usa.NC):
+    for l in {r['l'] for r in RE}:
         fa=FM(l);E=jg.Est(fa,*J[fa]['par'])
         for g in jg.historia(l):
             if g['l']!=l: E.ver(g);continue
@@ -74,10 +74,10 @@ def historial(P,RE,N,A):
     for x in json.load(open(R0+'jugadores.json')): Y[x['id']]=x['j']
     for p in P:
         if not ah<p['t']<lim: continue
-        l,fa=p['l'],FM(p['l']);m=p['m'];q=[float(v) for v in limpiar(np.mean([c[1] for c in p['c']],0))] if p['c'] else [p['qs'],1-p['qs']] if p.get('qs') else None
+        l,fa=p['l'],FM(p['l']);m=p['m'];q=[float(v) for v in limpiar(np.mean([c[1] for c in p['c']],0))] if p['c'] else None
         pm=[float(v) for v in res(matriz(*m))] if fa=='fut' else [w:=aprende.nhl(*m) if l=='nhl' else usa.Phi((m[0]-m[1])/U[l]['sd']),1-w]
         e=list(m)
-        if l in('nfl','nba','ncf','ncb') and p.get('sp') and p.get('to'): T,mu=p['to'][0],-p['sp'][0];e=[(T+mu)/2,(T-mu)/2]
+        if l in('nfl','nba') and p.get('sp') and p.get('to'): T,mu=p['to'][0],-p['sp'][0];e=[(T+mu)/2,(T-mu)/2]
         elif fa in('nhl','mlb','fut'): e=coher(fa,final(fa,pm,q,A),p['to'][0] if p.get('to') else sum(m))
         j=[]
         for ti in(0,1):
@@ -87,7 +87,7 @@ def historial(P,RE,N,A):
     pr.update({p['id']:G[p['id']] for p in P if p['id'] in G and p['id'] not in pr})
     # temporada completa
     TR={}
-    for l in(*LX,*usa.TU):
+    for l in(*LX,*usa.US):
         o=[z for z in O if z['l']==l and z['s']==(max(z['s'] for z in O if z['l']==l) if FM(l)==l else '2627')]
         if not o: continue
         v=[(final(z['f'],z['p'],z['q'],A),z) for z in o];ok=[int(np.argmax(q))==aprende.clase(z) for q,z in v];M=defaultdict(lambda:[0,0,0.])

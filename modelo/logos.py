@@ -1,5 +1,5 @@
 """Equipos de los próximos partidos: nombre corto, color y posición en logos.webp"""
-import json,glob,os,subprocess,ncaa
+import json,glob,os,subprocess
 from concurrent.futures import ThreadPoolExecutor
 R='/home/user/modelo/';CO=14
 def equipos(P):
@@ -9,11 +9,6 @@ def equipos(P):
             for c in e['competitions'][0]['competitors']:
                 t=c['team']
                 if t['displayName'] in q: T[t['displayName']]=[t.get('shortDisplayName') or t['displayName'],t.get('abbreviation') or '',t.get('color') or '555555',t.get('logo')]
-    for l in('ncf','ncb'):
-        for e in ncaa.leer(l)['e'].values():
-            for c in e['competitions'][0]['competitors']:
-                t=c['team']
-                if t['displayName'] in q and (t['displayName'] not in T or t.get('logo')): T[t['displayName']]=[t.get('shortDisplayName') or t['displayName'],t.get('abbreviation') or '',t.get('color') or '555555',t.get('logo')]
     os.makedirs(R+'logo',exist_ok=True)
     def baja(k):
         u=T[k][3]

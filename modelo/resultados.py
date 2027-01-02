@@ -1,8 +1,7 @@
 """Resultados de los últimos días y marcadores del momento -> resultados.json"""
-import json,datetime as dt,ncaa
+import json,datetime as dt
 from concurrent.futures import ThreadPoolExecutor
-from jugadores_bajar import get,LG,US as US0
-US=(*US0,*ncaa.NC)
+from jugadores_bajar import get,LG,US
 def ev(e,l):
     c=e['competitions'][0];x={t['homeAway']:t for t in c['competitors']};s=e['status'];id={x[k]['team']['id']:i for i,k in enumerate(('home','away'))}
     r=dict(id=e['id'],l=l,t=e['date'],st=s['type']['state'],n=s['type']['name'],d=s['type'].get('shortDetail',''),c=s.get('displayClock',''),p=s.get('period',0),h=x['home']['team']['displayName'],a=x['away']['team']['displayName'],s=[x[k].get('score','') for k in('home','away')])
@@ -23,15 +22,6 @@ def resultados(dias=10):
             for e in (d or {}).get('events',[]):
                 if e['season'].get('type')!=1 or l not in US:
                     if e['status']['type']['state']!='pre' and e['date']>=ini.strftime('%Y-%m-%dT%H:%MZ'): R[e['id']]=ev(e,l)
-    # NCAA: por día, solo Top 25 y conferencias grandes (en americano, todo)
-    q=[('ncb',ncaa.RU['ncb']+f'&dates={ah-dt.timedelta(i):%Y%m%d}') for i in range(dias+1)]+[('ncf',ncaa.RU['ncf']+f'&dates={ah-dt.timedelta(i):%Y%m%d}') for i in range(dias+1)]
-    with ThreadPoolExecutor(8) as X:
-        for (l,_),d in zip(q,X.map(lambda z:get(z[1]),q)):
-            for e in (d or {}).get('events',[]):
-                if e['status']['type']['state']!='pre' and e['date']>=ini.strftime('%Y-%m-%dT%H:%MZ') and (l=='ncf' or ncaa.grande(e)): R[e['id']]=ev(e,l)
-    for l in ncaa.NC:
-        if not any(r['l']==l and r['st']=='post' for r in R.values()):
-            for e in sorted((e for e in ncaa.leer(l)['e'].values() if e['status']['type'].get('completed') and (l=='ncf' or ncaa.grande(e))),key=lambda e:e['date'])[-10:]: R[e['id']]=ev(e,l)
     for l in LG:   # liga en pausa: los últimos partidos que se jugaron
         if any(r['l']==l and r['st']=='post' for r in R.values()): continue
         v=[];y,m=ah.year,ah.month
